@@ -1,0 +1,11 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE IF NOT EXISTS users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, role TEXT NOT NULL CHECK(role IN ('admin','dispatcher','driver','warehouse','customer')), created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS drivers (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT NOT NULL, phone TEXT, license_no TEXT UNIQUE, status TEXT DEFAULT 'available', rating NUMERIC(2,1) DEFAULT 5);
+CREATE TABLE IF NOT EXISTS vehicles (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), plate TEXT UNIQUE NOT NULL, type TEXT NOT NULL, capacity_kg NUMERIC NOT NULL DEFAULT 1000, status TEXT DEFAULT 'available', mileage_km NUMERIC DEFAULT 0);
+CREATE TABLE IF NOT EXISTS shipments (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), tracking_code TEXT UNIQUE NOT NULL, customer_name TEXT NOT NULL, customer_email TEXT, origin TEXT NOT NULL, destination TEXT NOT NULL, description TEXT, weight_kg NUMERIC DEFAULT 1, status TEXT DEFAULT 'created', priority TEXT DEFAULT 'normal', driver_id UUID REFERENCES drivers(id), vehicle_id UUID REFERENCES vehicles(id), eta TIMESTAMPTZ, created_at TIMESTAMPTZ DEFAULT now(), updated_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS tracking_events (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), shipment_id UUID REFERENCES shipments(id), vehicle_id UUID REFERENCES vehicles(id), latitude NUMERIC NOT NULL, longitude NUMERIC NOT NULL, recorded_at TIMESTAMPTZ NOT NULL, received_at TIMESTAMPTZ DEFAULT now(), event_key TEXT UNIQUE);
+CREATE TABLE IF NOT EXISTS delivery_proofs (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), shipment_id UUID REFERENCES shipments(id), recipient TEXT NOT NULL, note TEXT, photo_url TEXT, delivered_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS maintenance (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), vehicle_id UUID REFERENCES vehicles(id), title TEXT NOT NULL, due_date DATE, status TEXT DEFAULT 'scheduled', notes TEXT);
+CREATE TABLE IF NOT EXISTS inventory (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), sku TEXT UNIQUE NOT NULL, item_name TEXT NOT NULL, quantity INTEGER NOT NULL DEFAULT 0, location TEXT);
+CREATE INDEX IF NOT EXISTS shipments_status_idx ON shipments(status);
+CREATE INDEX IF NOT EXISTS gps_shipment_time_idx ON tracking_events(shipment_id, recorded_at DESC);

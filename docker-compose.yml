@@ -1,0 +1,41 @@
+services:
+  web:
+    build: ./apps/web
+    ports: ["3000:3000"]
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api
+      NEXT_PUBLIC_TRACKING_URL: http://localhost:8000
+    depends_on: [api]
+  api:
+    build: ./services/api
+    ports: ["4000:4000"]
+    environment:
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET:-demo-secret-change-me}
+      DATABASE_URL: postgres://routesphere:routesphere@postgres:5432/routesphere
+      REDIS_URL: redis://redis:6379
+      TRACKING_URL: http://tracking:8000
+    depends_on: [postgres, redis, tracking]
+  tracking:
+    build: ./services/tracking
+    ports: ["8000:8000"]
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: routesphere
+      POSTGRES_PASSWORD: routesphere
+      POSTGRES_DB: routesphere
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U routesphere"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+volumes:
+  pgdata:

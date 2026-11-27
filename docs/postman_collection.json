@@ -1,0 +1,29 @@
+{
+  "info": {
+    "name": "RouteSphere API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/api/health"
+      }
+    },
+    {
+      "name": "Dashboard",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/api/dashboard"
+      }
+    },
+    {
+      "name": "List shipments",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/api/shipments"
+      }
+    }
+  ]
+}
