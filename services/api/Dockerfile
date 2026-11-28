@@ -1,7 +1,7 @@
 FROM node:20-alpine
 WORKDIR /app
-COPY package*.json ./
+COPY services/api/package*.json ./
 RUN npm install
-COPY src ./src
+COPY services/api/src ./src
 EXPOSE 4000
 CMD ["npm","start"]
