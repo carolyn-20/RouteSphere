@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useMemo,useState} from 'react';
-const API=process.env.NEXT_PUBLIC_API_URL||'http://localhost:4000/api',TRACK=process.env.NEXT_PUBLIC_TRACKING_URL||'http://localhost:8000';
+const API=process.env.NEXT_PUBLIC_API_URL||'https://routesphere-api.onrender.com/api',TRACK=process.env.NEXT_PUBLIC_TRACKING_URL||'https://routesphere-tracking.onrender.com';
 const nav=[['Dashboard','/'],['Shipments','/shipments'],['Dispatch','/dispatch'],['Tracking','/tracking'],['Route Planning','/routes'],['Drivers','/drivers'],['Fleet','/fleet'],['Warehouse','/warehouse'],['Maintenance','/maintenance'],['Analytics','/analytics'],['Customers','/customers'],['Settings','/settings']];
 const statuses=['created','assigned','picked_up','in_transit','delivered','exception','cancelled'];
 function request(path:string,opts:any={}){return fetch(API+path,{...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}}).then(async r=>{const data=await r.json();if(!r.ok)throw Error(data.error||'Request failed');return data})}
